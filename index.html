@@ -141,6 +141,37 @@ body{background:radial-gradient(ellipse at 12% -8%,#17385b 0,transparent 35%),ra
 .draft-category-edit{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid #2d435d}.draft-category-edit strong{flex:1}.draft-category-edit span{font-size:11px;color:var(--muted)}.draft-team-order{display:grid;gap:6px}
 .score-team-identities{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;font-size:12px}.score-team-icon{width:42px;height:42px;margin:0}.match-centre-teams{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.match-centre-teams .team-badge{margin:0}.scorecard-innings{margin-top:16px}.score-over{background:#0d1b2d;border:1px solid #2d4561;border-radius:12px;padding:10px;margin:8px 0}.score-over-head{display:flex;justify-content:space-between;gap:8px;color:#c5d3e3;font-size:11px;font-weight:800;margin-bottom:8px}.score-ball-row{display:flex;gap:6px;flex-wrap:wrap}.score-ball{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#25415f;border:1px solid #476789;color:#fff;font-size:11px;font-weight:900}.score-ball.extra{background:#7b571d;border-color:#c28b34}.score-ball.wicket{background:#8b3048;border-color:#d75b74}
 @media(max-width:760px){.main{padding:16px}.draft-category-add{flex-direction:column}.draft-category-edit .btn{padding:8px 10px}.score-layout{grid-template-columns:1fr}}
+
+/* Season 9 draft room: optional immersive broadcast mode */
+body.draft-immersive{overflow:hidden;background:#050d18}
+body.draft-immersive .topbar,
+body.draft-immersive .sidebar,
+body.draft-immersive .mobile-nav{display:none!important}
+body.draft-immersive .layout{display:block;max-width:none;width:100%;min-height:100vh}
+body.draft-immersive .main{max-width:none;width:100%;min-height:100vh;padding:clamp(16px,2.2vw,34px)}
+body.draft-immersive .draft-clean{position:relative;isolation:isolate;min-height:calc(100vh - 30px);padding:clamp(16px,2vw,30px);overflow:hidden;border:1px solid rgba(237,194,105,.24);border-radius:26px;background:linear-gradient(120deg,rgba(4,12,23,.86),rgba(8,25,43,.74)),radial-gradient(ellipse at 50% 0%,rgba(224,174,80,.23),transparent 48%),linear-gradient(145deg,#102944,#071321);box-shadow:0 25px 90px #0008}
+body.draft-immersive .draft-clean:before{content:"";position:absolute;z-index:-2;inset:-35px;background:radial-gradient(ellipse at 50% 15%,rgba(239,190,95,.25),transparent 34%),repeating-linear-gradient(0deg,transparent 0 38px,rgba(255,255,255,.025) 39px 40px),linear-gradient(90deg,#081629,#19334c 50%,#081629);filter:blur(8px);transform:scale(1.04)}
+body.draft-immersive .draft-clean:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,transparent 10%,rgba(0,0,0,.22) 78%),linear-gradient(180deg,rgba(255,255,255,.025),transparent 35%)}
+body.draft-immersive .draft-clean>.page-head{position:relative;z-index:1;padding:12px 16px;border:1px solid rgba(239,198,112,.2);border-radius:17px;background:rgba(5,16,29,.56);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body.draft-immersive .draft-clean>.page-head .actions{justify-content:flex-end}
+body.draft-immersive .draft-clean>.page-head .actions .btn{white-space:nowrap}
+body.draft-immersive .msl-draft-hero,
+body.draft-immersive .msl-draft-pool,
+body.draft-immersive .msl-draft-clock,
+body.draft-immersive .msl-draft-admin,
+body.draft-immersive .msl-draft-board,
+body.draft-immersive .msl-draft-categories{position:relative;z-index:1;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background-color:rgba(9,25,43,.76)}
+body.draft-immersive .msl-draft-reveal{backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4)}
+.msl-draft-reveal-photo{border-radius:50%;overflow:hidden;clip-path:circle(50%);isolation:isolate}
+.msl-draft-reveal-photo img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 38%;transform:scale(1.08);transform-origin:center;clip-path:circle(50%)}
+@media(max-width:700px){
+ body.draft-immersive .main{padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
+ body.draft-immersive .draft-clean{padding:10px;border-radius:16px;min-height:100vh}
+ body.draft-immersive .draft-clean>.page-head .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+ body.draft-immersive .draft-clean>.page-head .actions .btn{font-size:11px;padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){body.draft-immersive *,body.draft-immersive *:before,body.draft-immersive *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
 </style>
 </head>
 <body>
@@ -383,6 +414,27 @@ function startDraft(){if(!requireAdmin())return;let d=ensureDraft();d.started=tr
 function goDraftPublic(){go('draft')}
 function draftBackToCategories(){if(!requireAdmin())return;let d=ensureDraft();d.stage='categories';d.revealPlayerId=null;d.revealTeamId=null;save();render()}
 function draftSetFirstTeam(id){if(!requireAdmin())return;let d=ensureDraft(),teams=draftTeams(),idx=teams.findIndex(t=>t.id===id);if(idx<0)return;d.teamIndex=idx;save();render()}
+
+/* Draft room fullscreen controls — presentation only; Firebase sync is intentionally untouched. */
+function toggleDraftFullscreen(){
+ const active=document.fullscreenElement||document.body.classList.contains('draft-immersive');
+ if(active){
+  if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+  document.body.classList.remove('draft-immersive');
+  return;
+ }
+ document.body.classList.add('draft-immersive');
+ if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>document.body.classList.add('draft-immersive'));
+}
+function exitDraftRoom(){
+ document.body.classList.remove('draft-immersive');
+ if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});
+ go('home');
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(page==='draft')document.body.classList.toggle('draft-immersive',!!document.fullscreenElement);
+});
+
 function draftPage(){
  const d=ensureDraft(),stage=d.stage||(d.started?'categories':'intro'),current=draftTeam(),picked=d.players.filter(p=>p.selectedBy),categoryPickNumber=current?(d.history||[]).filter(h=>h.category===d.currentCategory&&h.teamId===current.id).length+1:1,available=d.players.filter(p=>p.category===d.currentCategory&&!p.selectedBy),currentRoster=current?d.players.filter(p=>p.selectedBy===current.id):[];
  const reveal=d.revealPlayerId?d.players.find(p=>p.id===d.revealPlayerId):null,revealTeam=d.revealTeamId?team(d.revealTeamId):null;
@@ -395,7 +447,7 @@ function draftPage(){
  if(stage==='intro')body=`<section class="msl-draft-hero"><div class="eyebrow">MSL SEASON ${db.season} · OFFICIAL PLAYER SELECTION</div><h2>THE <span>PLAYER</span><br>DRAFT</h2><p>One category at a time. Every team gets its turn to pick. Every selection is recorded on the draft board.</p><div class="msl-draft-hero-meta"><span>${d.players.length} players in pool</span><span>${picked.length} picks made</span><span>${d.categories.length} categories</span></div>${db.admin?btn('START PLAYER DRAFT','startDraft()','primary'):btn('View draft categories',"draftPublicShowCategories()",'primary')}</section>`;
  else if(stage==='categories')body=`<section class="msl-draft-hero"><div class="eyebrow">DRAFT STEP 1</div><h2>CHOOSE A <span>CATEGORY</span></h2><p>Select a player category to review its player pool. Once all players are picked, return here for the next category.</p><div class="msl-draft-hero-meta"><span>${d.players.length} players</span><span>${picked.length} selected</span><span>${d.players.length-picked.length} remaining</span></div></section><div class="section-title"><h2>Available categories</h2><span>SELECT ONE TO CONTINUE</span></div><div class="msl-draft-categories">${cats}</div>`;
  else body=`<section class="msl-draft-hero"><div class="eyebrow">DRAFT STEP 2 · ${esc(d.currentCategory)}</div><h2>PLAYER <span>SELECTION</span></h2><p>Review or update this category's players, then make picks in the team order.</p><div class="msl-draft-hero-meta"><span>${available.length} players available</span><span>${picked.length} picks completed overall</span><span>Pick ${categoryPickNumber} for ${esc(current?.name||'—')}</span></div></section><div class="actions" style="margin-bottom:14px">${btn('← Back to categories','draftBackToCategories()')}${db.admin?btn('+ Add player to this category',`draftPlayerForm()`,'primary'):''}</div><div class="msl-draft-layout"><section class="card msl-draft-pool"><div class="eyebrow">${esc(d.currentCategory)} · PLAYER POOL</div><h2>${available.length?'Available players':'Category complete'}</h2><div class="msl-draft-player-grid">${cards}</div>${!available.length?`<div class="notice">All players in ${esc(d.currentCategory)} have been selected.</div>${db.admin?btn('Continue to next category','draftBackToCategories()','primary'):''}`:''}</section><aside class="card msl-draft-clock"><div class="eyebrow">TEAM PICK ORDER</div><div class="field"><label>Which team makes the first pick in this category?</label><select ${db.admin?'':'disabled'} onchange="draftSetFirstTeam(this.value)">${draftTeams().map((t,i)=>`<option value="${t.id}" ${current?.id===t.id?'selected':''}>${i+1}. ${esc(t.name)}</option>`).join('')}</select></div>${current?`<div class="msl-draft-clock-team">${teamIconHtml(current)}<h2>${esc(current.name)}</h2><p>Captain ${esc(current.captain||'—')}</p><span>PICK ${categoryPickNumber}</span></div>`:''}<div class="msl-draft-team-list">${teamRows}</div><div class="msl-draft-roster"><div class="eyebrow">SELECTED SQUAD</div>${currentRoster.length?currentRoster.map(p=>`<div class="msl-draft-roster-row">${esc(p.name)} <span>— ${esc(p.category)}</span></div>`).join(''):'<p class="muted">No players selected yet.</p>'}</div><div class="msl-draft-controls">${db.admin?btn('UNDO LAST PICK','draftUndoPick()'):''}</div></aside></div>`;
- return `<div class="draft-clean">${head('Season 9 Player Draft','The official MSL draft room · Jhabar Cricket Ground',`${db.admin?btn('＋ Add player','draftPlayerForm()','primary'):''} ${btn('View draft board','draftToggleBoard()')}`)}${body}${adminTools}${d.boardOpen?`<section class="card msl-draft-board"><div class="section-title"><h2>Draft board</h2>${btn('Close board','draftToggleBoard()')}</div>${board||'<p class="muted">No picks have been made yet.</p>'}</section>`:''}${reveal?`<div class="msl-draft-reveal show"><div class="msl-draft-reveal-card"><div class="eyebrow">THE PICK IS IN</div><div class="msl-draft-reveal-team">${revealTeam?.logo?`<img src="${esc(revealTeam.logo)}" alt="">`:esc(revealTeam?.short||'MSL')}</div><div class="msl-draft-reveal-kicker">SELECTED BY</div><h2>${esc(revealTeam?.name||'MSL TEAM')}</h2><div class="msl-draft-reveal-photo">${reveal.photo?`<img src="${esc(reveal.photo)}" alt="${esc(reveal.name)}">`:'✦'}</div><h3>${esc(reveal.name)}</h3><p>${esc(reveal.category)} · ${esc(reveal.role||'Player')}</p>${btn('Continue to next team','draftContinueReveal()','primary')}</div></div>`:''}</div>`;
+ return `<div class="draft-clean">${head('Season 9 Player Draft','The official MSL draft room · Jhabar Cricket Ground',`${btn('⛶ Enter Full Screen','toggleDraftFullscreen()','primary')} ${btn('⌂ Home / Exit Draft','exitDraftRoom()')} ${db.admin?btn('＋ Add player','draftPlayerForm()',''):''} ${btn('View draft board','draftToggleBoard()')}`)}${body}${adminTools}${d.boardOpen?`<section class="card msl-draft-board"><div class="section-title"><h2>Draft board</h2>${btn('Close board','draftToggleBoard()')}</div>${board||'<p class="muted">No picks have been made yet.</p>'}</section>`:''}${reveal?`<div class="msl-draft-reveal show"><div class="msl-draft-reveal-card"><div class="eyebrow">THE PICK IS IN</div><div class="msl-draft-reveal-team">${revealTeam?.logo?`<img src="${esc(revealTeam.logo)}" alt="">`:esc(revealTeam?.short||'MSL')}</div><div class="msl-draft-reveal-kicker">SELECTED BY</div><h2>${esc(revealTeam?.name||'MSL TEAM')}</h2><div class="msl-draft-reveal-photo">${reveal.photo?`<img src="${esc(reveal.photo)}" alt="${esc(reveal.name)}">`:'✦'}</div><h3>${esc(reveal.name)}</h3><p>${esc(reveal.category)} · ${esc(reveal.role||'Player')}</p>${btn('Continue to next team','draftContinueReveal()','primary')}</div></div>`:''}</div>`;
 }
 function draftPublicShowCategories(){let d=ensureDraft();d.started=true;d.stage='categories';save();render()}
 function draftMoveTeam(id,dir){if(!requireAdmin())return;let d=ensureDraft(),arr=draftTeams().map(t=>t.id),from=arr.indexOf(id),to=from+Number(dir);if(from<0||to<0||to>=arr.length)return;let current=draftTeam()?.id;[arr[from],arr[to]]=[arr[to],arr[from]];d.teamOrder=arr;d.teamIndex=Math.max(0,arr.indexOf(current));save();render()}
